@@ -1,0 +1,29 @@
+services:
+  db:
+    image: rsp-lab10-db:18
+    build: ../07-course-web/db
+    environment:
+      POSTGRES_DB: rsp_courses
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: lab10-admin-demo
+      APP_DB_USER: course_user
+      APP_DB_PASSWORD: lab10-course-demo
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=ru_RU.UTF-8 --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d rsp_courses"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  web:
+    image: rsp-lab10-web:1.0.0
+    build: ../07-course-web/app
+    environment:
+      FLASK_SECRET_KEY: lab10-disposable-ci-key
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

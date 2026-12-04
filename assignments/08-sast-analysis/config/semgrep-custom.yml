@@ -1,0 +1,20 @@
+rules:
+  - id: python-unsafe-sql-string-building
+    languages:
+      - python
+    severity: ERROR
+    message: >-
+      SQL is built directly from dynamic data. Use placeholders for values and
+      sql.Identifier for checked table or column names.
+    metadata:
+      category: security
+      technology:
+        - python
+        - sql
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+    pattern-either:
+      - pattern: $DB.execute(f"...")
+      - pattern: $DB.execute("..." + $VALUE)
+      - pattern: $DB.execute($VALUE + "...")
+      - pattern: $DB.execute("..." % $VALUE)
